@@ -1,59 +1,55 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence, type Variants } from 'framer-motion'
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 
 interface PreloaderProps {
-  onComplete: () => void
+  onComplete: () => void;
 }
 
 // Exactly 15 unique native language greetings
 const FIFTEEN_NATIVE_GREETINGS: string[] = [
-  "Hello",          // 1. English
-  "नमस्ते",         // 2. Hindi
-  "നമസ്കാരം",       // 3. Malayalam
-  "Bonjour",        // 4. French
-  "வணக்கம்",        // 5. Tamil
-  "こんにちは",     // 6. Japanese
-  "Ciao",           // 7. Italian
-  "Hola",           // 8. Spanish
-  "你好",           // 9. Chinese
-  "Guten Tag",      // 10. German
-  "స్వాഗതം",       // 11. Telugu
-
-]
+  "Hello", // 1. English
+  "नमस्ते", // 2. Hindi
+  "നമസ്കാരം", // 3. Malayalam
+  "Bonjour", // 4. French
+  "こんにちは", // 6. Japanese
+  "Ciao", // 7. Italian
+  "Hola", // 8. Spanish
+  "你好", // 9. Chinese
+];
 
 export default function Preloader({ onComplete }: PreloaderProps) {
-  const [index, setIndex] = useState(0)
-  const [dimension, setDimension] = useState({ width: 0, height: 0 })
-  const [isExiting, setIsExiting] = useState(false)
+  const [index, setIndex] = useState(0);
+  const [dimension, setDimension] = useState({ width: 0, height: 0 });
+  const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
-    setDimension({ width: window.innerWidth, height: window.innerHeight })
+    setDimension({ width: window.innerWidth, height: window.innerHeight });
     const handleResize = () => {
-      setDimension({ width: window.innerWidth, height: window.innerHeight })
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+      setDimension({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     if (index === FIFTEEN_NATIVE_GREETINGS.length - 1) {
       // Hold final greeting comfortably before sliding out
       const exitTimer = setTimeout(() => {
-        setIsExiting(true)
-      }, 750)
-      return () => clearTimeout(exitTimer)
+        setIsExiting(true);
+      }, 750);
+      return () => clearTimeout(exitTimer);
     }
 
     // Comfortable, slow reading duration per word: 750ms
     const interval = setTimeout(() => {
-      setIndex((prev) => prev + 1)
-    }, 750)
+      setIndex((prev) => prev + 1);
+    }, 650);
 
-    return () => clearTimeout(interval)
-  }, [index])
+    return () => clearTimeout(interval);
+  }, [index]);
 
-  const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} L0 ${dimension.height} Z`
-  const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} 0 Q${dimension.width / 2} 0 0 0 Z`
+  const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${dimension.height} L0 ${dimension.height} Z`;
+  const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} 0 Q${dimension.width / 2} 0 0 0 Z`;
 
   const curveVariants: Variants = {
     initial: {
@@ -64,16 +60,23 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       d: targetPath,
       transition: { duration: 1.1, ease: [0.76, 0, 0.24, 1] as const },
     },
-  }
+  };
 
-  const currentText = FIFTEEN_NATIVE_GREETINGS[index]
+  const currentText = FIFTEEN_NATIVE_GREETINGS[index];
 
   return (
     <AnimatePresence onExitComplete={onComplete}>
       {!isExiting && (
         <motion.div
           key="preloader"
-          exit={{ y: "-100%", transition: { duration: 1.1, ease: [0.76, 0, 0.24, 1] as const, delay: 0.1 } }}
+          exit={{
+            y: "-100%",
+            transition: {
+              duration: 1.1,
+              ease: [0.76, 0, 0.24, 1] as const,
+              delay: 0.1,
+            },
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#040404] select-none overflow-hidden"
         >
           {/* Centered Native Welcome Text ONLY - Slightly smaller & elegant typography */}
@@ -81,9 +84,9 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             <AnimatePresence mode="wait">
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -18, filter: 'blur(8px)' }}
+                initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -18, filter: "blur(8px)" }}
                 transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
                 className="flex items-center justify-center text-center"
               >
@@ -113,7 +116,13 @@ export default function Preloader({ onComplete }: PreloaderProps) {
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M2 6h8M7 3l3 3-3 3"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </motion.button>
 
@@ -130,5 +139,5 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         </motion.div>
       )}
     </AnimatePresence>
-  )
+  );
 }
