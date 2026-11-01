@@ -4,6 +4,7 @@ import bgVideo from './assets/background.mp4'
 import NoiseCanvas from './NoiseCanvas'
 import Preloader from './components/Preloader'
 import Hero from './components/Hero'
+import MainContent from './components/MainContent'
 import CustomCursor from './components/CustomCursor'
 
 function getColorForTime(t: number): string {
@@ -44,10 +45,24 @@ function getColorForTime(t: number): string {
   return 'rgb(255, 255, 255)'
 }
 
+const INTRO_SEEN_KEY = 'introSeen'
+
+function hasSeenIntro(): boolean {
+  try {
+    return localStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [showHero, setShowHero] = useState(false)
+  // Only show the intro on the first visit from this device
+  const [isLoading, setIsLoading] = useState(() => !hasSeenIntro())
+  const [showHero, setShowHero] = useState(() => hasSeenIntro())
+  // Captured once on mount so the skip link only appears from the second load onwards
+  const [isReturningVisitor] = useState(() => hasSeenIntro())
+  const [showMain, setShowMain] = useState(false)
   const CONSTANT_SPEED = 0.65
 
   const applySpeed = () => {
@@ -76,6 +91,11 @@ export default function App() {
   }, [])
 
   const handlePreloaderComplete = () => {
+    try {
+      localStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      // Storage unavailable (private mode etc.) — intro will just show again next time
+    }
     setIsLoading(false)
     setShowHero(true)
   }
@@ -122,8 +142,15 @@ export default function App() {
       )}
 
       {/* Single 100vh Multi-Stage Interactive Canvas */}
-      {showHero && (
-        <Hero onReplayIntro={handleReplayIntro} />
+      {showHero && !showMain && (
+        <Hero
+          onReplayIntro={handleReplayIntro}
+          onSkipToMain={isReturningVisitor ? () => setShowMain(true) : undefined}
+        />
+      )}
+
+      {showMain && (
+        <MainContent onBack={() => setShowMain(false)} />
       )}
 
       {/* Custom Cursor placed at bottom of DOM tree so mix-blend-mode blends with all elements underneath */}

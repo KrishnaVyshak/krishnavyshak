@@ -178,9 +178,15 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Design': '#f9a8d4',
 }
 
-export default function Projects() {
+interface ProjectsProps {
+  // When false, the list renders at full height and lets the page scroll instead
+  scrollable?: boolean
+}
+
+export default function Projects({ scrollable = true }: ProjectsProps) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [previewProject, setPreviewProject] = useState<Project | null>(null)
 
   // Smooth spring-lagged mouse position for floating image
   const rawX = useMotionValue(0)
@@ -198,14 +204,16 @@ export default function Projects() {
     return () => window.removeEventListener('mousemove', onMove)
   }, [])
 
-  // Close on Escape
+  // Close on Escape — the image preview first, then the open project
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenId(null)
+      if (e.key !== 'Escape') return
+      if (previewProject) setPreviewProject(null)
+      else setOpenId(null)
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [])
+  }, [previewProject])
 
   const toggle = (id: string) => setOpenId(prev => (prev === id ? null : id))
 
@@ -241,6 +249,38 @@ export default function Projects() {
         document.body
       )}
 
+      {/* Full-screen image preview — click anywhere or press Escape to close */}
+      {createPortal(
+        <AnimatePresence>
+          {previewProject && (
+            <motion.div
+              key="image-preview"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setPreviewProject(null)}
+              onWheel={e => e.stopPropagation()}
+              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-4 p-4 sm:p-10 bg-black/85 backdrop-blur-md cursor-zoom-out"
+            >
+              <motion.img
+                src={previewProject.image}
+                alt={previewProject.title}
+                initial={{ scale: 0.92, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.95, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="max-w-full max-h-[80vh] rounded-xl border border-white/[0.1] shadow-[0_30px_80px_rgba(0,0,0,0.9)] object-contain"
+              />
+              <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-white/40">
+                {previewProject.title} · Click to close
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
       {/* Section Header */}
       <div className="flex items-center gap-3 font-sans text-[10px] sm:text-xs uppercase tracking-[0.28em] mb-6 sm:mb-8 select-none">
         <span className="text-accent font-semibold tabular-nums">02</span>
@@ -254,8 +294,9 @@ export default function Projects() {
 
       {/* Project List */}
       <div
-        className="flex flex-col divide-y divide-white/[0.07] overflow-y-auto max-h-[70vh] sm:max-h-[68vh] pr-0.5 scrollbar-none"
+        className={`flex flex-col divide-y divide-white/[0.07] pr-0.5 ${scrollable ? 'overflow-y-auto max-h-[70vh] sm:max-h-[68vh] scrollbar-none' : ''}`}
         onWheel={e => {
+          if (!scrollable) return
           const el = e.currentTarget
           const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
           const atTop = el.scrollTop <= 0
@@ -422,14 +463,18 @@ export default function Projects() {
 
                         {/* Right: Project Image */}
                         <div className="hidden sm:block w-[180px] shrink-0">
-                          <div className="relative aspect-[16/10] rounded-lg overflow-hidden border border-white/[0.08] bg-black/40">
+                          <button
+                            onClick={() => setPreviewProject(project)}
+                            aria-label={`Open ${project.title} image`}
+                            className="group/img relative block w-full aspect-[16/10] rounded-lg overflow-hidden border border-white/[0.08] hover:border-white/25 bg-black/40 cursor-zoom-in transition-colors"
+                          >
                             <img
                               src={project.image}
                               alt={project.title}
-                              className="w-full h-full object-cover opacity-75"
+                              className="w-full h-full object-cover opacity-75 group-hover/img:opacity-100 group-hover/img:scale-[1.03] transition-all duration-300"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
-                          </div>
+                          </button>
                         </div>
 
                       </div>

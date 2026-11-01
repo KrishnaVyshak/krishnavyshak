@@ -33,17 +33,17 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
   useEffect(() => {
     if (index === FIFTEEN_NATIVE_GREETINGS.length - 1) {
-      // Hold final greeting comfortably before sliding out
+      // Brief hold on the final greeting before sliding out
       const exitTimer = setTimeout(() => {
         setIsExiting(true);
-      }, 750);
+      }, 450);
       return () => clearTimeout(exitTimer);
     }
 
-    // Comfortable, slow reading duration per word: 750ms
+    // Quick reading duration per word: 300ms
     const interval = setTimeout(() => {
       setIndex((prev) => prev + 1);
-    }, 650);
+    }, 300);
 
     return () => clearTimeout(interval);
   }, [index]);
@@ -72,9 +72,9 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           exit={{
             y: "-100%",
             transition: {
-              duration: 1.1,
+              duration: 0.8,
               ease: [0.76, 0, 0.24, 1] as const,
-              delay: 0.1,
+              delay: 0.05,
             },
           }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#040404] select-none overflow-hidden"
@@ -87,7 +87,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
                 initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 exit={{ opacity: 0, y: -18, filter: "blur(8px)" }}
-                transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
+                transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
                 className="flex items-center justify-center text-center"
               >
                 {/* Native script welcome text with subtle bullet dot */}

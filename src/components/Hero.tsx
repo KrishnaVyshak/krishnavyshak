@@ -21,11 +21,13 @@ import BottomNav from './BottomNav'
 
 interface HeroProps {
   onReplayIntro?: () => void
+  // Shown only to returning visitors
+  onSkipToMain?: () => void
 }
 
 type Stage = 0 | 1 | 2 | 3 | 4
 
-export default function Hero({ }: HeroProps) {
+export default function Hero({ onSkipToMain }: HeroProps) {
   const [stage, setStage] = useState<Stage>(0)
   const touchStartRef = useRef<number | null>(null)
   const isCooldownRef = useRef(false)
@@ -280,6 +282,28 @@ export default function Hero({ }: HeroProps) {
           <ChevronUp className="w-4 h-4 animate-bounce text-accent" />
         )}
       </motion.div>
+
+      {/* Skip to main content — bottom middle, above the chevron, returning visitors only */}
+      <AnimatePresence>
+        {onSkipToMain && stage === 0 && (
+          <motion.div
+            key="skip-to-main"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ delay: 0.9, duration: 0.6 }}
+            className="absolute inset-x-0 bottom-28 flex justify-center pointer-events-none"
+          >
+            <button
+              onClick={onSkipToMain}
+              className="group pointer-events-auto inline-flex items-center gap-1.5 text-white/35 hover:text-accent transition-colors duration-300 font-sans text-[10px] sm:text-[11px] tracking-[0.18em] uppercase cursor-pointer"
+            >
+              <span>Skip to main content</span>
+              <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Mobile Floating Resume Link */}
       <AnimatePresence>
