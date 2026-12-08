@@ -47,6 +47,11 @@ function getColorForTime(t: number): string {
 
 const INTRO_SEEN_KEY = 'introSeen'
 
+// Dev-only: set VITE_ALWAYS_SHOW_PRELOADER=true in .env.development to replay the
+// preloader on every load. Ignored in production builds.
+const ALWAYS_SHOW_PRELOADER =
+  import.meta.env.DEV && import.meta.env.VITE_ALWAYS_SHOW_PRELOADER === 'true'
+
 function hasSeenIntro(): boolean {
   try {
     return localStorage.getItem(INTRO_SEEN_KEY) === '1'
@@ -58,8 +63,8 @@ function hasSeenIntro(): boolean {
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
   // Only show the intro on the first visit from this device
-  const [isLoading, setIsLoading] = useState(() => !hasSeenIntro())
-  const [showHero, setShowHero] = useState(() => hasSeenIntro())
+  const [isLoading, setIsLoading] = useState(() => ALWAYS_SHOW_PRELOADER || !hasSeenIntro())
+  const [showHero, setShowHero] = useState(() => !ALWAYS_SHOW_PRELOADER && hasSeenIntro())
   // Captured once on mount so the skip link only appears from the second load onwards
   const [isReturningVisitor] = useState(() => hasSeenIntro())
   const [showMain, setShowMain] = useState(false)
@@ -136,7 +141,7 @@ export default function App() {
       {/* Cinematic Dark Overlay Gradients for Vignette */}
       <div className="fixed inset-0 z-10 bg-gradient-to-t from-black/85 via-black/30 to-black/75 pointer-events-none" />
 
-      {/* Fast International & Indian Language Preloader Overlay */}
+      {/* Logo stroke-draw Preloader Overlay */}
       {isLoading && (
         <Preloader onComplete={handlePreloaderComplete} />
       )}
